@@ -60,7 +60,7 @@ body .hero:after{content:"";position:absolute;inset:0;background:linear-gradient
 </div>
 <script>
 var $=function(i){return document.getElementById(i)},NS='http://www.w3.org/2000/svg',s=11,wins=[];
-// v1.1.0 - optional settings live in the link after #, so nothing personal is stored in this file
+// v1.2.0 - optional settings live in the link after #, so nothing personal is stored in this file
 var Q=new URLSearchParams(location.hash.slice(1)),test=Q.get('h'),NAME=Q.get('n')||'';
 function now(){var n=new Date();if(test){n.setHours(Math.floor(test),Math.round(test%1*60))}return n}
 function r(){s=(s*16807)%2147483647;return s/2147483647}
@@ -129,10 +129,10 @@ cloud:'<path d="M7 19a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 10.5 4.3 4.3 0 0 1 17.7 19z
 rain:'<path d="M7 15a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 7.5 3.8 3.8 0 0 1 17.7 15z" fill="#e6e2f2"/><path d="M8 18l-1 3M12.5 18l-1 3M17 18l-1 3" stroke="#9fd0ff" stroke-width="2" stroke-linecap="round"/>'};
 function weather(){
 Promise.all([fetch('https://api.open-meteo.com/v1/forecast?latitude=13.75&longitude=100.5&current=temperature_2m,weather_code').then(function(r){return r.json()}),
-fetch('pm25.json?'+Math.floor(Date.now()/6e5)).then(function(r){return r.ok?r.json():null}).catch(function(){return null})]).then(function(d){
+fetch('https://air-quality-api.open-meteo.com/v1/air-quality?latitude=13.75&longitude=100.5&current=pm2_5').then(function(r){return r.ok?r.json():null}).catch(function(){return null})]).then(function(d){
 var c=d[0].current,k=CODE=Q.has('c')?+Q.get('c'):c.weather_code,i=k>=51?'rain':k>=2?'cloud':sun(+now()).alt>-1?'sun':'moon',s='<svg viewBox="0 0 24 24" aria-hidden="true">'+IC[i]+'</svg><span>Bangkok <b>'+Math.round(c.temperature_2m)+'\u00b0C</b></span>';
-var p=d[1];// station median, shown only while it is less than 4 hours old
-if(p&&typeof p.pm25==='number'&&Date.now()-Date.parse(p.time)<144e5){var v=p.pm25,col=v<=25?'#7fe0a3':v<=37.5?'#ffe07a':v<=75?'#ffae5c':'#ff7b7b';s+='<i class="dot" style="background:'+col+';margin-left:8px"></i><span>PM2.5 <b>'+Math.round(v)+'</b></span>'}
+var v=d[1]&&d[1].current&&d[1].current.pm2_5;// model estimate from Open-Meteo, not a station reading
+if(typeof v==='number'){var col=v<=25?'#7fe0a3':v<=37.5?'#ffe07a':v<=75?'#ffae5c':'#ff7b7b';s+='<i class="dot" style="background:'+col+';margin-left:8px"></i><span>PM2.5 <b>'+Math.round(v)+'</b></span>'}
 $('wx').innerHTML=s;$('wx').className='wx ok';sky(now())}).catch(function(){})}
 weather();setInterval(weather,18e5);
 var last='',lm=-1;
