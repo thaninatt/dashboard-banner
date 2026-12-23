@@ -60,7 +60,7 @@ body .hero:after{content:"";position:absolute;inset:0;background:linear-gradient
 </div>
 <script>
 var $=function(i){return document.getElementById(i)},NS='http://www.w3.org/2000/svg',s=11,wins=[];
-// v1.2.0 - optional settings live in the link after #, so nothing personal is stored in this file
+// v1.3.0 - optional settings live in the link after #, so nothing personal is stored in this file
 var Q=new URLSearchParams(location.hash.slice(1)),test=Q.get('h'),NAME=Q.get('n')||'';
 function now(){var n=new Date();if(test){n.setHours(Math.floor(test),Math.round(test%1*60))}return n}
 function r(){s=(s*16807)%2147483647;return s/2147483647}
@@ -73,7 +73,7 @@ x+=w+1.5}
 for(var i=0;i<70;i++){var t=document.createElementNS(NS,'circle');t.setAttribute('cx',180+r()*720);t.setAttribute('cy',r()*90);t.setAttribute('r',.4+r()*.6);t.setAttribute('fill','#fff');t.setAttribute('class','star');t.style.animationDelay=-r()*4+'s';$('st').appendChild(t)}
 // Sky follows the real sun over Bangkok. Rows: sun height in degrees, then colours from top to horizon
 var LAT=13.75,LNG=100.5,RAD=Math.PI/180,CODE=0;
-var EVE=[[-18,'#05070f','#0a1024','#131a36'],[-10,'#0b1433','#1c2952','#3b3c68'],[-5,'#1c2f60','#4f4d80','#b9675f'],[-1,'#31558f','#8f7796','#ec8a52'],[4,'#3a70ad','#7f9fbd','#efb068'],[12,'#2f74bb','#5f9bcd','#a9c9d8'],[30,'#2468b4','#4a90cd','#86b9de'],[90,'#1c60b0','#3f88cb','#78b2dc']];
+var EVE=[[-18,'#05070f','#0a1024','#131a36'],[-10,'#0b1433','#1c2952','#3b3c68'],[-5,'#3d3764','#8a4f68','#d0694a'],[-1,'#a9584f','#d97443','#f79a50'],[4,'#c07a50','#e0904c','#fbb463'],[8,'#7d96ac','#c4ad8a','#f0bd7c'],[12,'#2f74bb','#5f9bcd','#a9c9d8'],[30,'#2468b4','#4a90cd','#86b9de'],[90,'#1c60b0','#3f88cb','#78b2dc']];
 var MOR=[[-18,'#05070f','#0a1024','#131a36'],[-10,'#0c1738','#212f5a','#4a4a74'],[-5,'#233a6c','#66648f','#cf8a86'],[-1,'#3c659c','#9d8fab','#f0a884'],[4,'#4180ba','#86abc9','#f0c795'],[12,'#3079bf','#639fd0','#aecfe0'],[30,'#2468b4','#4a90cd','#86b9de'],[90,'#1c60b0','#3f88cb','#78b2dc']];
 function hex(c){return [1,3,5].map(function(i){return parseInt(c.substr(i,2),16)})}
 function mix(a,b,f){return a.map(function(v,i){return v+(b[i]-v)*f})}
@@ -94,7 +94,7 @@ return T[T.length-1].slice(1).map(hex);
 function place(o,x,up){o.style.left=x+'%';o.style.top=82-up*68+'%'}
 function sky(n){
 var S=sun(+n),a=S.alt,day=clamp((a+6)/16),dark=clamp((-a-1)/9),c=row(S.H<0?MOR:EVE,a);
-var g=CODE>=51?.6:CODE===3?.3:CODE===2?.12:0,grey=mix([16,20,34],[112,128,146],day);
+var glow=S.H>0?clamp((a+6)/4)*clamp((10-a)/4):0,g=CODE>=51?.6:(CODE===3?.3:CODE===2?.12:0)*(1-glow*.85),grey=mix([16,20,34],[112,128,146],day);
 c=c.map(function(v){return mix(v,grey,g)});
 $('hero').style.background='linear-gradient(180deg,'+css(c[0])+' 0%,'+css(c[1])+' 55%,'+css(c[2])+' 100%)';
 var bl=css(mix(mix([7,8,18],[24,26,48],clamp((a+12)/10)),[52,78,110],day*day));
@@ -103,10 +103,10 @@ wins.forEach(function(w){w[0].style.opacity=w[1]<.03+dark*.47?.85:0});
 $('st').style.opacity=clamp((-a-7)/8)*(1-g);
 var o=$('orb'),sunUp=a>-1.5;
 if(sunUp){
-var q=clamp(a/25),col=css(mix([255,150,84],[255,240,196],q));
+var q=clamp(a/25),col=css(mix(mix([255,150,84],[255,240,196],q),[255,232,160],glow));
 o.innerHTML='';o.className='orb';o.style.background=col;o.style.opacity=1-g;
-o.style.boxShadow='0 0 '+(46-q*10)+'px '+(16-q*4)+'px '+css(mix([255,140,80],[255,236,180],q)).replace('rgb','rgba').replace(')',',.5)');
-place(o,50+S.H/92*22,Math.max(-.12,Math.sin(Math.max(a,-9)*RAD)*1.15));
+o.style.boxShadow='0 0 '+(46-q*10)+'px '+(16-q*4)+'px '+css(mix(mix([255,140,80],[255,236,180],q),[255,214,130],glow)).replace('rgb','rgba').replace(')',',.5)');
+place(o,50+S.H/92*22,a>-.8?1.05*Math.pow((a+.8)/60,.45):(a+.8)*.17);
 }else{
 var ph=((+n-947182440000)/2551442977.8%1+1)%1,mh=S.H-ph*360;mh=((mh+180)%360+360)%360-180;
 o.className='orb';o.style.background='none';o.style.boxShadow='none';o.style.opacity=Math.abs(mh)<92?1-g*.7:0;
